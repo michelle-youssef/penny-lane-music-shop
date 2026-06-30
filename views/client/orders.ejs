@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Penny Lane — My Orders</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <%- include('../partials/client-nav', { active: 'orders' }) %>
+  <div class="container">
+    <div class="page-header"><h2>My Orders</h2></div>
+    <% if (orders.length > 0) { %>
+      <div class="table-wrap"><table><thead><tr><th>Order</th><th>Date</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody>
+        <% orders.forEach(o => { %>
+          <tr>
+            <td class="mono">#<%= o.order_id %></td><td><%= new Date(o.order_date).toLocaleDateString() %></td>
+            <td class="mono">$<%= o.total_amount.toFixed(2) %></td>
+            <td><span class="status status-<%= o.status %>"><%= o.status %></span></td>
+            <td><a href="/client/orders/<%= o.order_id %>" class="btn btn-secondary btn-sm">View</a></td>
+          </tr>
+        <% }); %>
+      </tbody></table></div>
+    <% } else { %>
+      <div class="empty"><p>No orders yet</p><a href="/client" class="btn btn-primary" style="margin-top:16px;">Browse Catalog</a></div>
+    <% } %>
+  </div>
+</body>
+</html>

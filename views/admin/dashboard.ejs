@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Dashboard</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <%- include('../partials/admin-nav', { active: 'dashboard' }) %>
+  <div class="container">
+    <div class="page-header"><h2>Dashboard</h2></div>
+    <div class="stats-grid">
+      <div class="stat-card" style="border-left-color:var(--moss);"><div class="label">Total Revenue</div><div class="value green">$<%= stats.total_revenue.toFixed(2) %></div></div>
+      <div class="stat-card"><div class="label">Total Orders</div><div class="value accent"><%= stats.total_orders %></div></div>
+      <div class="stat-card" style="border-left-color:var(--silver);"><div class="label">Pending Orders</div><div class="value" style="color:var(--silver)"><%= stats.pending_orders %></div></div>
+      <div class="stat-card" style="border-left-color:var(--midnight);"><div class="label">Active Products</div><div class="value" style="color:var(--midnight)"><%= stats.total_products %></div></div>
+      <div class="stat-card" style="border-left-color:var(--amethyst);"><div class="label">Registered Clients</div><div class="value accent"><%= stats.total_clients %></div></div>
+    </div>
+    <% if (lowStock.length > 0) { %>
+      <a href="/admin/low-stock" class="low-stock-btn">⚠ Low Stock (<%= lowStock.length %> items)</a>
+    <% } %>
+    <h2 style="margin-bottom:14px;">Recent Orders</h2>
+    <% if (recentOrders.length > 0) { %>
+      <div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Total</th><th>Status</th></tr></thead><tbody>
+        <% recentOrders.forEach(o => { %>
+          <tr style="cursor:pointer" onclick="location.href='/admin/orders/<%= o.order_id %>'">
+            <td class="mono">#<%= o.order_id %></td><td><%= o.customer_name %></td>
+            <td><%= new Date(o.order_date).toLocaleDateString() %></td>
+            <td class="mono">$<%= o.total_amount.toFixed(2) %></td>
+            <td><span class="status status-<%= o.status %>"><%= o.status %></span></td>
+          </tr>
+        <% }); %>
+      </tbody></table></div>
+    <% } else { %><div class="empty"><p>No orders yet</p></div><% } %>
+  </div>
+</body>
+</html>

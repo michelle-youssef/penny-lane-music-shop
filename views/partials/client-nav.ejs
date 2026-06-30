@@ -1,0 +1,33 @@
+<nav>
+  <div class="brand"><a href="/" style="color:var(--text);"><span class="title-deco">♫⋆｡♪ ₊˚♬ﾟ</span></a></div>
+  <% if (typeof previewMode !== 'undefined' && previewMode) { %>
+    <div class="nav-links">
+      <a class="active">Catalog (preview)</a>
+      <span style="color:var(--muted);font-size:12px;opacity:0.6;">My Orders</span>
+      <span style="color:var(--muted);font-size:12px;opacity:0.6;">Cart</span>
+      <span style="color:var(--muted);font-size:12px;opacity:0.6;">Profile</span>
+    </div>
+    <div class="right">
+      <span class="badge">Admin Preview</span>
+      <a href="/admin/products">Back to Admin</a>
+    </div>
+  <% } else { %>
+    <div class="nav-links">
+      <a href="/client" class="<%= typeof active !== 'undefined' && active === 'catalog' ? 'active' : '' %>">Catalog</a>
+      <a href="/client/orders" class="<%= typeof active !== 'undefined' && active === 'orders' ? 'active' : '' %>">My Orders</a>
+      <a href="/client/cart" class="<%= typeof active !== 'undefined' && active === 'cart' ? 'active' : '' %>">
+        Cart<% if (cartCount > 0) { %><span class="cart-badge"><%= cartCount %></span><% } %>
+      </a>
+      <a href="/client/profile" class="<%= typeof active !== 'undefined' && active === 'profile' ? 'active' : '' %>">Profile</a>
+    </div>
+    <div class="right">
+      <% if (user) { %>
+        <span class="loyalty-nav-badge" title="Loyalty Points">★ <%= loyaltyPoints %> pts</span>
+        <span><%= user.first_name %></span>
+        <a href="/logout">Sign out</a>
+      <% } else { %>
+        <a href="/login">Sign In</a>
+      <% } %>
+    </div>
+  <% } %>
+</nav>

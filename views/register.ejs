@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Penny Lane — Register</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="login-wrapper">
+    <div class="login-card">
+      <div class="logo">
+        <h1>Penny Lane <span class="title-deco">♫⋆｡♪ ₊˚♬ﾟ</span></h1>
+        <div class="sep"></div>
+        <p>Create an account</p>
+      </div>
+
+      <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+
+      <form method="POST" action="/register" id="register-form" onsubmit="return validateForm()">
+        <div class="form-row">
+          <div class="form-group">
+            <label>FIRST NAME</label>
+            <input type="text" name="first_name" required>
+          </div>
+          <div class="form-group">
+            <label>LAST NAME</label>
+            <input type="text" name="last_name" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>EMAIL</label>
+          <input type="email" name="email" required>
+        </div>
+        <div class="form-group">
+          <label>PASSWORD</label>
+          <input type="password" name="password" id="password" required minlength="6">
+        </div>
+        <div class="form-group">
+          <label>CONFIRM PASSWORD</label>
+          <input type="password" name="confirm_password" id="confirm_password" required minlength="6">
+          <small id="password-error" style="color:#e74c3c;font-size:11px;display:none;">Passwords do not match</small>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:12px;">CREATE ACCOUNT</button>
+      </form>
+
+      <div class="register-link">
+        Already have an account? <a href="/login">Sign in</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function validateForm() {
+      var pw = document.getElementById('password').value;
+      var cpw = document.getElementById('confirm_password').value;
+      var err = document.getElementById('password-error');
+      if (pw !== cpw) {
+        err.style.display = 'block';
+        document.getElementById('confirm_password').focus();
+        return false;
+      }
+      err.style.display = 'none';
+      return true;
+    }
+    document.getElementById('confirm_password').addEventListener('input', function() {
+      var pw = document.getElementById('password').value;
+      var err = document.getElementById('password-error');
+      err.style.display = this.value && this.value !== pw ? 'block' : 'none';
+    });
+  </script>
+</body>
+</html>

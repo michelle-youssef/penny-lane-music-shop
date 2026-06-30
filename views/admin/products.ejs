@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Products</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <%- include('../partials/admin-nav', { active: 'products' }) %>
+  <div class="container">
+    <div class="page-header"><h2>Products</h2>
+      <div style="display:flex;gap:10px;">
+        <a href="/admin/products/preview" class="btn btn-secondary">👁 Client View</a>
+        <a href="/admin/products/add" class="btn btn-primary">+ Add Product</a>
+      </div>
+    </div>
+    <form method="GET" action="/admin/products" class="search-bar">
+      <% if (filterCat) { %><input type="hidden" name="category" value="<%= filterCat %>"><% } %>
+      <input type="text" name="q" placeholder="Search products…" value="<%= typeof searchQ !== 'undefined' && searchQ ? searchQ : '' %>">
+      <button type="submit">🔮</button>
+    </form>
+    <div class="filters">
+      <a href="/admin/products<%= searchQ ? '?q=' + encodeURIComponent(searchQ) : '' %>" class="<%= !filterCat ? 'active' : '' %>">All</a>
+      <% categories.forEach(c => { %>
+        <a href="/admin/products?category=<%= c.category_code %><%= searchQ ? '&q=' + encodeURIComponent(searchQ) : '' %>" class="<%= filterCat === c.category_code ? 'active' : '' %>"><%= c.category_name %></a>
+      <% }); %>
+    </div>
+    <% if (products.length > 0) { %>
+      <div class="table-wrap"><table><thead><tr><th>ID</th><th>Image</th><th>Product</th><th>Category</th><th>Cost</th><th>Sell</th><th>Profit</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+        <% products.forEach(p => { %>
+          <tr>
+            <td class="mono"><%= p.product_id %></td>
+            <td>
+              <% if (p.image_url) { %>
+                <img src="<%= p.image_url %>" alt="" style="width:36px;height:36px;object-fit:cover;border-radius:2px;border:0.5px solid var(--edge);"
+                     onerror="this.replaceWith(Object.assign(document.createElement('div'), {textContent:'—', style:'width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px;border:0.5px solid var(--edge);border-radius:2px;'}));">
+              <% } else { %>
+                <span style="color:var(--muted);font-size:11px;">—</span>
+              <% } %>
+            </td>
+            <td><%= p.product_name %></td><td style="color:var(--muted)"><%= p.category_name %></td>
+            <td class="mono">$<%= p.cost_price.toFixed(2) %></td><td class="mono">$<%= p.sell_price.toFixed(2) %></td>
+            <td class="mono profit">+$<%= p.profit_margin.toFixed(2) %></td>
+            <td class="mono <%= p.stock_quantity < 10 ? 'stock-low' : '' %>"><%= p.stock_quantity %></td>
+            <td><% if (p.is_active) { %><span class="status status-delivered">Active</span><% } else { %><span class="status status-cancelled">Hidden</span><% } %></td>
+            <td>
+              <a href="/admin/products/edit/<%= p.product_id %>" class="btn btn-secondary btn-sm">Edit</a>
+              <% if (p.is_active) { %>
+                <form method="POST" action="/admin/products/delete/<%= p.product_id %>" style="display:inline" onsubmit="return confirm('Hide this product?')">
+                  <button type="submit" class="btn btn-danger btn-sm">Hide</button>
+                </form>
+              <% } %>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody></table></div>
+    <% } else { %><div class="empty"><p>No products found in this category</p></div><% } %>
+  </div>
+</body>
+</html>

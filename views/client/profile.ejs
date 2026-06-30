@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Penny Lane — Profile</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <%- include('../partials/client-nav', { active: 'profile' }) %>
+  <div class="container">
+    <div class="page-header"><h2>My Profile</h2></div>
+    <% if (success) { %><div class="alert alert-success">Profile updated successfully</div><% } %>
+    <div class="form-card">
+      <form method="POST" action="/client/profile">
+        <div class="form-row">
+          <div class="form-group"><label>First Name</label><input type="text" name="first_name" value="<%= profile.first_name %>" required></div>
+          <div class="form-group"><label>Last Name</label><input type="text" name="last_name" value="<%= profile.last_name %>" required></div>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" value="<%= profile.email %>" disabled style="opacity:0.5;cursor:not-allowed;">
+          <small style="color:var(--dim);font-size:11px;">Email cannot be changed</small>
+        </div>
+        <div class="form-group"><label>Phone</label><input type="text" name="phone" value="<%= profile.phone || '' %>" placeholder="+961 ..."></div>
+        <div class="form-group"><label>Address</label><input type="text" name="address" value="<%= profile.address || '' %>" placeholder="123 Main St"></div>
+        <div class="form-row">
+          <div class="form-group"><label>City</label><input type="text" name="city" value="<%= profile.city || '' %>" placeholder="Beirut"></div>
+          <div class="form-group"><label>Country</label><input type="text" name="country" value="<%= profile.country || '' %>" placeholder="Lebanon"></div>
+        </div>
+        <div class="loyalty-box">
+          <div class="lbl">Loyalty Points</div>
+          <div class="pts"><%= profile.loyalty_points %></div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">SAVE CHANGES</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

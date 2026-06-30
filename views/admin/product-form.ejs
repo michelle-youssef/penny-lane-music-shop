@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — <%= product ? 'Edit' : 'Add' %> Product</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <%- include('../partials/admin-nav', { active: 'products' }) %>
+  <div class="container">
+    <div class="page-header"><h2><%= product ? 'Edit' : 'Add' %> Product</h2><a href="/admin/products" class="btn btn-secondary">Back to Products</a></div>
+    <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+    <div class="form-card">
+      <form method="POST" action="/admin/products/<%= product ? 'edit/' + product.product_id : 'add' %>" enctype="multipart/form-data">
+        <div class="form-group"><label>Product Name</label><input type="text" name="product_name" value="<%= product ? product.product_name : '' %>" required></div>
+        <div class="form-group"><label>Description</label><textarea name="description"><%= product ? (product.description || '') : '' %></textarea></div>
+
+        <div class="form-group">
+          <label>Product Image</label>
+          <input type="file" name="image_file" accept="image/png, image/jpeg, image/webp, image/gif">
+          <div style="font-size:11px;color:var(--muted);margin-top:4px;">Upload a photo (jpg, png, webp, gif — max 5MB). Uploading a new photo replaces the current image.</div>
+        </div>
+
+        <div class="form-group">
+          <label>...or use an Image URL instead</label>
+          <input type="text" id="imageUrlInput" name="image_url" placeholder="https://example.com/image.jpg" value="<%= product ? (product.image_url || '') : '' %>">
+          <div style="font-size:11px;color:var(--muted);margin-top:4px;">Only used if no file is uploaded above.</div>
+        </div>
+
+        <div class="form-group" id="imagePreviewWrap" style="<%= product && product.image_url ? '' : 'display:none;' %>">
+          <label>Current / Preview</label>
+          <img id="imagePreview" src="<%= product ? (product.image_url || '') : '' %>" alt="Preview"
+               style="max-width:160px;max-height:160px;border:0.5px solid var(--edge);border-radius:2px;object-fit:cover;display:block;"
+               onerror="this.style.display='none';document.getElementById('imagePreviewFallback').style.display='block';"
+               onload="this.style.display='block';document.getElementById('imagePreviewFallback').style.display='none';">
+          <div id="imagePreviewFallback" style="display:none;font-size:11px;color:var(--muted);">Image couldn't be loaded.</div>
+        </div>
+
+        <script>
+          (function() {
+            var urlInput = document.getElementById('imageUrlInput');
+            var fileInput = document.querySelector('input[name="image_file"]');
+            var wrap = document.getElementById('imagePreviewWrap');
+            var img = document.getElementById('imagePreview');
+
+            urlInput.addEventListener('input', function() {
+              var url = urlInput.value.trim();
+              if (url) {
+                wrap.style.display = '';
+                img.src = url;
+              } else {
+                wrap.style.display = 'none';
+              }
+            });
+
+            fileInput.addEventListener('change', function() {
+              var file = fileInput.files[0];
+              if (file) {
+                wrap.style.display = '';
+                img.src = URL.createObjectURL(file);
+              }
+            });
+          })();
+        </script>
+        <div class="form-group"><label>Category</label>
+          <select name="category_code" required><option value="">Select a category</option>
+            <% categories.forEach(c => { %><option value="<%= c.category_code %>" <%= product && product.category_code === c.category_code ? 'selected' : '' %>><%= c.is_accessory ? '↳ ' : '' %><%= c.category_name %></option><% }); %>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Cost Price ($)</label><input type="number" name="cost_price" step="0.01" min="0" value="<%= product ? product.cost_price : '' %>" required></div>
+          <div class="form-group"><label>Sell Price ($)</label><input type="number" name="sell_price" step="0.01" min="0" value="<%= product ? product.sell_price : '' %>" required></div>
+        </div>
+        <div class="form-group"><label>Stock Quantity</label><input type="number" name="stock_quantity" min="0" value="<%= product ? product.stock_quantity : 0 %>"></div>
+        <% if (product) { %><div class="form-group"><label class="form-check"><input type="checkbox" name="is_active" <%= product.is_active ? 'checked' : '' %>> Product is active (visible to customers)</label></div><% } %>
+        <button type="submit" class="btn btn-primary"><%= product ? 'Save Changes' : 'Add Product' %></button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

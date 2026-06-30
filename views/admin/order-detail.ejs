@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Order #<%= order.order_id %></title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <%- include('../partials/admin-nav', { active: 'orders' }) %>
+  <div class="container">
+    <div class="detail-header"><h2>Order #<%= order.order_id %></h2><a href="/admin/orders" class="btn btn-secondary">Back to Orders</a></div>
+    <div class="detail-meta">
+      <div class="meta-item"><span class="meta-label">Customer</span><strong><%= order.customer_name %></strong></div>
+      <div class="meta-item"><span class="meta-label">Email</span><span style="color:var(--muted)"><%= order.email %></span></div>
+      <div class="meta-item"><span class="meta-label">Date</span><%= new Date(order.order_date).toLocaleDateString() %></div>
+      <div class="meta-item"><span class="meta-label">Status</span><span class="status status-<%= order.status %>"><%= order.status %></span></div>
+      <div class="meta-item"><span class="meta-label">Total</span><strong class="mono" style="color:var(--silver)">$<%= order.total_amount.toFixed(2) %></strong></div>
+    </div>
+    <% if (order.shipping_address) { %><div style="margin-bottom:20px;color:var(--muted);font-size:13px;"><span class="meta-label">Shipping</span><%= order.shipping_address %>, <%= order.shipping_city %>, <%= order.shipping_country %></div><% } %>
+    <% if (order.points_earned || order.points_redeemed) { %>
+      <div class="loyalty-order-box">
+        <span class="loyalty-icon">★</span>
+        <% if (order.points_earned) { %><span class="loyalty-earned">+<%= order.points_earned %> points earned</span><% } %>
+        <% if (order.points_redeemed) { %><span class="loyalty-redeemed"><%= order.points_redeemed %> points redeemed (-$<%= order.loyalty_discount.toFixed(2) %>)</span><% } %>
+      </div>
+    <% } %>
+    <div style="margin-bottom:24px;">
+      <form method="POST" action="/admin/orders/<%= order.order_id %>/status" style="display:flex;gap:8px;align-items:center;">
+        <select name="status" style="padding:8px 12px;background:var(--void);border:0.5px solid var(--edge);border-radius:2px;color:var(--text);font-family:'Special Elite',monospace;font-size:13px;">
+          <% ['pending','confirmed','shipped','delivered','cancelled'].forEach(s => { %><option value="<%= s %>" <%= order.status === s ? 'selected' : '' %>><%= s %></option><% }); %>
+        </select>
+        <button type="submit" class="btn btn-primary btn-sm">Update Status</button>
+      </form>
+    </div>
+    <h2 style="margin-bottom:14px;">Items</h2>
+    <div class="table-wrap"><table><thead><tr><th>Product</th><th>Category</th><th>Qty</th><th>Unit Price</th><th>Line Total</th></tr></thead><tbody>
+      <% items.forEach(i => { %>
+        <tr><td><%= i.product_name %></td><td style="color:var(--muted)"><%= i.category_name %></td><td class="mono"><%= i.quantity %></td><td class="mono">$<%= i.unit_price.toFixed(2) %></td><td class="mono profit">$<%= i.line_total.toFixed(2) %></td></tr>
+      <% }); %>
+    </tbody></table></div>
+  </div>
+</body>
+</html>

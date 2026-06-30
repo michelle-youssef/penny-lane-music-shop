@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Low Stock</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <%- include('../partials/admin-nav', { active: 'dashboard' }) %>
+  <div class="container">
+    <div class="page-header">
+      <h2>Low Stock Products</h2>
+      <a href="/admin" class="btn btn-secondary">← Back to Dashboard</a>
+    </div>
+    <% if (lowStock.length > 0) { %>
+      <ul class="low-stock-list">
+        <% lowStock.forEach(p => { %>
+          <li>
+            <a href="/admin/products/edit/<%= p.product_id %>"><%= p.product_name %></a>
+            <span class="low-stock-qty"><%= p.stock_quantity %> in stock</span>
+          </li>
+        <% }); %>
+      </ul>
+    <% } else { %>
+      <div class="empty"><p>All products are sufficiently stocked.</p></div>
+    <% } %>
+  </div>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Penny Lane — Cart</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <%- include('../partials/client-nav', { active: 'cart' }) %>
+  <div class="container">
+    <div class="page-header"><h2>Shopping Cart</h2></div>
+    <% if (cart.length > 0) { %>
+      <div class="table-wrap"><table><thead><tr><th>Product</th><th>Price</th><th>Quantity</th><th>Subtotal</th><th></th></tr></thead><tbody>
+        <% cart.forEach(item => { %>
+          <tr>
+            <td><%= item.product_name %></td>
+            <td class="mono">$<%= item.sell_price.toFixed(2) %></td>
+            <td>
+              <form method="POST" action="/client/cart/update" style="display:flex;gap:4px;align-items:center;">
+                <input type="hidden" name="product_id" value="<%= item.product_id %>">
+                <input type="number" name="quantity" value="<%= item.quantity %>" min="1" max="99"
+                       style="width:60px;padding:6px 8px;background:var(--void);border:0.5px solid var(--edge);border-radius:2px;color:var(--text);font-family:'Special Elite',monospace;font-size:13px;text-align:center;">
+                <button type="submit" class="btn btn-secondary btn-sm">Update</button>
+              </form>
+            </td>
+            <td class="mono profit">$<%= (item.sell_price * item.quantity).toFixed(2) %></td>
+            <td><form method="POST" action="/client/cart/remove"><input type="hidden" name="product_id" value="<%= item.product_id %>"><button type="submit" class="btn btn-danger btn-sm">Remove</button></form></td>
+          </tr>
+        <% }); %>
+      </tbody></table></div>
+
+      <div style="text-align:right;margin-bottom:28px;">
+        <span style="font-size:14px;color:var(--muted);">Subtotal: </span>
+        <span style="font-family:'IM Fell English',serif;font-size:24px;color:var(--silver);">$<%= total.toFixed(2) %></span>
+      </div>
+
+      <!-- Loyalty Points Section -->
+      <% if (user) { %>
+        <div class="loyalty-cart-box">
+          <div class="loyalty-cart-header">
+            <span class="loyalty-icon">★</span>
+            <span class="loyalty-title">Loyalty Points</span>
+          </div>
+          <div class="loyalty-cart-body">
+            <div class="loyalty-stat">
+              <span class="loyalty-stat-label">Your balance</span>
+              <span class="loyalty-stat-value"><%= loyaltyPoints %> pts</span>
+            </div>
+            <div class="loyalty-stat">
+              <span class="loyalty-stat-label">You'll earn on delivery</span>
+              <span class="loyalty-stat-value earn">+<%= Math.floor(total * 10) %> pts</span>
+            </div>
+            <% if (loyaltyPoints > 0) { %>
+              <div class="loyalty-stat">
+                <span class="loyalty-stat-label">Worth up to</span>
+                <span class="loyalty-stat-value">$<%= (loyaltyPoints * 0.001).toFixed(2) %> discount</span>
+              </div>
+            <% } %>
+          </div>
+          <div class="loyalty-tip">Every $0.10 spent = 1 point (awarded on delivery) &nbsp;·&nbsp; 1000 points = $1.00 off</div>
+        </div>
+      <% } %>
+
+      <h2 style="margin-bottom:14px;">Shipping Details</h2>
+      <div class="form-card">
+        <form method="POST" action="/client/cart/checkout" id="checkout-form">
+          <div class="form-group"><label>Address</label><input type="text" name="shipping_address" placeholder="123 Main St" required></div>
+          <div class="form-row">
+            <div class="form-group"><label>City</label><input type="text" name="shipping_city" placeholder="Beirut" required></div>
+            <div class="form-group"><label>Country</label><input type="text" name="shipping_country" placeholder="Lebanon" required></div>
+          </div>
+
+          <% if (user && loyaltyPoints > 0) { %>
+            <div class="loyalty-redeem-section">
+              <label class="redeem-toggle">
+                <input type="checkbox" id="use-points-toggle" onchange="toggleRedeemPoints()">
+                <span>Redeem loyalty points for a discount</span>
+              </label>
+              <div id="redeem-controls" style="display:none;margin-top:10px;">
+                <div class="form-row" style="align-items:flex-end;">
+                  <div class="form-group" style="flex:1;">
+                    <label>Points to redeem <small style="color:var(--muted);">(max <%= Math.min(loyaltyPoints, Math.floor(total / 0.001)) %>)</small></label>
+                    <input type="number" name="redeem_points" id="redeem-points-input"
+                           value="0" min="0" max="<%= Math.min(loyaltyPoints, Math.floor(total / 0.001)) %>"
+                           onchange="updateDiscount()" oninput="updateDiscount()"
+                           style="background:var(--void);border:0.5px solid var(--edge);border-radius:2px;color:var(--text);font-family:'Special Elite',monospace;padding:8px 10px;">
+                  </div>
+                  <div class="form-group" style="flex:1;">
+                    <span id="discount-preview" style="font-size:13px;color:var(--amethyst);">Discount: $0.00</span>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="redeemMax()" style="margin-top:4px;">Use max points</button>
+              </div>
+            </div>
+          <% } %>
+
+          <div id="order-total-display" style="text-align:right;margin:18px 0 10px;">
+            <span style="font-size:14px;color:var(--muted);">Order Total: </span>
+            <span id="final-total" style="font-family:'IM Fell English',serif;font-size:24px;color:var(--silver);">$<%= total.toFixed(2) %></span>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%;padding:13px;">PLACE ORDER</button>
+        </form>
+      </div>
+
+      <script>
+        var subtotal = <%= total %>;
+        var maxPoints = <%= user ? Math.min(loyaltyPoints, Math.floor(total / 0.001)) : 0 %>;
+
+        function toggleRedeemPoints() {
+          var controls = document.getElementById('redeem-controls');
+          var input = document.getElementById('redeem-points-input');
+          if (document.getElementById('use-points-toggle').checked) {
+            controls.style.display = 'block';
+          } else {
+            controls.style.display = 'none';
+            input.value = 0;
+            updateDiscount();
+          }
+        }
+
+        function updateDiscount() {
+          var input = document.getElementById('redeem-points-input');
+          var pts = Math.max(0, Math.min(parseInt(input.value) || 0, maxPoints));
+          input.value = pts;
+          var discount = pts * 0.001;
+          var finalTotal = Math.max(subtotal - discount, 0);
+          document.getElementById('discount-preview').textContent = 'Discount: -$' + discount.toFixed(2);
+          document.getElementById('final-total').textContent = '$' + finalTotal.toFixed(2);
+        }
+
+        function redeemMax() {
+          document.getElementById('redeem-points-input').value = maxPoints;
+          updateDiscount();
+        }
+      </script>
+    <% } else { %>
+      <div class="empty">
+        <p>Your cart is empty</p>
+        <a href="/client" class="btn btn-primary" style="margin-top:16px;">Browse Catalog</a>
+      </div>
+    <% } %>
+  </div>
+</body>
+</html>

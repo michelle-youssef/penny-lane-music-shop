@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Users</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <%- include('../partials/admin-nav', { active: 'users' }) %>
+  <div class="container">
+    <div class="page-header"><h2>Users</h2></div>
+    <div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Loyalty</th><th>Joined</th></tr></thead><tbody>
+      <% users.forEach(u => { %>
+        <tr>
+          <td class="mono"><%= u.user_id %></td><td><%= u.first_name %> <%= u.last_name %></td>
+          <td style="color:var(--muted)"><%= u.email %></td>
+          <td><span class="badge" style="<%= u.role === 'admin' ? 'background:var(--amethyst);color:var(--void)' : '' %>"><%= u.role %></span></td>
+          <td class="mono"><%= u.loyalty_points %></td><td><%= new Date(u.created_at).toLocaleDateString() %></td>
+        </tr>
+      <% }); %>
+    </tbody></table></div>
+  </div>
+</body>
+</html>

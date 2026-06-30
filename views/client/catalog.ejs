@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Penny Lane — Catalog</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <%- include('../partials/client-nav', { active: 'catalog', previewMode: typeof previewMode !== 'undefined' ? previewMode : false }) %>
+  <div class="container">
+    <% if (typeof previewMode !== 'undefined' && previewMode) { %>
+      <div class="welcome-banner" style="background:var(--violet);color:#fff;">👁 Admin Preview — this is exactly what clients see. Cart actions are disabled here. <a href="/admin/products" style="color:#fff;text-decoration:underline;margin-left:8px;">Back to Admin</a></div>
+    <% } %>
+    <% if (typeof justLoggedIn !== 'undefined' && justLoggedIn) { %>
+      <div class="welcome-banner">Hey <%= user.first_name %>! ♫</div>
+    <% } %>
+    <div class="page-header"><h2>Catalog</h2></div>
+    <form method="GET" action="<%= typeof previewMode !== 'undefined' && previewMode ? '/admin/products/preview' : '/client' %>" class="search-bar">
+  <% if (filterCat) { %><input type="hidden" name="category" value="<%= filterCat %>"><% } %>
+  <input type="text" name="q" placeholder="Search products…" value="<%= typeof searchQ !== 'undefined' && searchQ ? searchQ : '' %>">
+  <button type="submit">🔮</button>
+</form>
+    <div class="catalog-controls">
+      <div class="filter-dropdown">
+        <button type="button" class="filter-toggle" id="filterToggle">
+          <span><%= filterCat ? categories.find(c => c.category_code === filterCat).category_name : 'All' %></span>
+          <span class="filter-arrow">▾</span>
+        </button>
+        <div class="filters" id="filterPanel">
+          <% const basePath = typeof previewMode !== 'undefined' && previewMode ? '/admin/products/preview' : '/client'; %>
+          <a href="<%= basePath %><%= sort ? '?sort=' + sort : '' %>" class="<%= !filterCat ? 'active' : '' %>">All</a>
+          <% categories.filter(c => !c.is_accessory).forEach(c => { %>
+            <a href="<%= basePath %>?category=<%= c.category_code %><%= sort ? '&sort=' + sort : '' %>" class="<%= filterCat === c.category_code ? 'active' : '' %>"><%= c.category_name %></a>
+          <% }); %>
+          <% categories.filter(c => c.is_accessory).forEach(c => { %>
+            <a href="<%= basePath %>?category=<%= c.category_code %><%= sort ? '&sort=' + sort : '' %>" class="<%= filterCat === c.category_code ? 'active' : '' %>"><%= c.category_name %></a>
+          <% }); %>
+        </div>
+      </div>
+
+      <div class="sort-dropdown">
+        <select id="sortSelect" onchange="applySort(this.value)">
+          <option value="" <%= !sort ? 'selected' : '' %>>Sort by: Default</option>
+          <option value="price_asc" <%= sort === 'price_asc' ? 'selected' : '' %>>Price: Low → High</option>
+          <option value="price_desc" <%= sort === 'price_desc' ? 'selected' : '' %>>Price: High → Low</option>
+          <option value="name_asc" <%= sort === 'name_asc' ? 'selected' : '' %>>Name: A → Z</option>
+          <option value="name_desc" <%= sort === 'name_desc' ? 'selected' : '' %>>Name: Z → A</option>
+        </select>
+      </div>
+    </div>
+    <script>
+      (function() {
+        const toggle = document.getElementById('filterToggle');
+        const panel = document.getElementById('filterPanel');
+        toggle.addEventListener('click', function(e) {
+          e.stopPropagation();
+          panel.classList.toggle('open');
+          toggle.classList.toggle('open');
+        });
+        document.addEventListener('click', function(e) {
+          if (!panel.contains(e.target) && !toggle.contains(e.target)) {
+            panel.classList.remove('open');
+            toggle.classList.remove('open');
+          }
+        });
+      })();
+
+      function applySort(value) {
+        var params = new URLSearchParams(window.location.search);
+        if (value) {
+          params.set('sort', value);
+        } else {
+          params.delete('sort');
+        }
+        var base = <%- JSON.stringify(typeof previewMode !== 'undefined' && previewMode ? '/admin/products/preview' : '/client') %>;
+        window.location.href = base + (params.toString() ? '?' + params.toString() : '');
+      }
+    </script>
+    <% if (products.length > 0) { %>
+      <div class="grid">
+        <% products.forEach(p => { %>
+          <% const detailPath = (typeof previewMode !== 'undefined' && previewMode ? '/admin/products/preview/' : '/client/product/') + p.product_id; %>
+          <div class="card card-clickable" onclick="if(!event.target.closest('form') && !event.target.closest('button')) window.location='<%= detailPath %>'">
+            <div class="category <%= p.is_accessory ? (p.category_name.length % 2 === 0 ? 'cat-accessory' : 'cat-accessory-alt') : (/vinyl|cd/i.test(p.category_name) ? 'cat-media' : 'cat-instrument') %>"><%= p.category_name %></div>
+            <h3><%= p.product_name %></h3>
+            <div class="desc"><%= p.description || '' %></div>
+            <div class="bottom">
+              <div class="price">$<%= p.sell_price.toFixed(2) %></div>
+              <% if (typeof previewMode !== 'undefined' && previewMode) { %>
+                <% if (p.stock_quantity > 0) { %>
+                  <button type="button" class="btn-add" disabled style="opacity:0.5;cursor:not-allowed;" title="Disabled in admin preview">ADD TO CART</button>
+                <% } else { %>
+                  <span class="stock low">Out of stock</span>
+                <% } %>
+              <% } else { %>
+                <% if (p.stock_quantity > 0) { %>
+                  <form method="POST" action="/client/cart/add" style="display:flex;gap:4px;align-items:center;">
+                    <input type="hidden" name="product_id" value="<%= p.product_id %>">
+                    <input type="hidden" name="quantity" value="1">
+                    <button type="submit" class="btn-add">ADD TO CART</button>
+                  </form>
+                <% } else { %>
+                  <span class="stock low">Out of stock</span>
+                <% } %>
+              <% } %>
+            </div>
+            <div class="stock" style="margin-top:8px;"><%= p.stock_quantity %> in stock</div>
+          </div>
+        <% }); %>
+      </div>
+    <% } else { %>
+      <div class="empty"><p>No products found in this category</p></div>
+    <% } %>
+  </div>
+</body>
+</html>

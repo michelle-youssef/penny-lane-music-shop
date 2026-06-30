@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Orders</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <%- include('../partials/admin-nav', { active: 'orders' }) %>
+  <div class="container">
+    <div class="page-header"><h2>Orders</h2></div>
+    <div class="filters">
+      <a href="/admin/orders" class="<%= !filterStatus ? 'active' : '' %>">All</a>
+      <% ['pending','confirmed','shipped','delivered','cancelled'].forEach(s => { %>
+        <a href="/admin/orders?status=<%= s %>" class="<%= filterStatus === s ? 'active' : '' %>"><%= s %></a>
+      <% }); %>
+    </div>
+    <% if (orders.length > 0) { %>
+      <div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Email</th><th>Date</th><th>Total</th><th>Status</th></tr></thead><tbody>
+        <% orders.forEach(o => { %>
+          <tr style="cursor:pointer" onclick="location.href='/admin/orders/<%= o.order_id %>'">
+            <td class="mono">#<%= o.order_id %></td><td><%= o.customer_name %></td><td style="color:var(--muted)"><%= o.email %></td>
+            <td><%= new Date(o.order_date).toLocaleDateString() %></td><td class="mono">$<%= o.total_amount.toFixed(2) %></td>
+            <td><span class="status status-<%= o.status %>"><%= o.status %></span></td>
+          </tr>
+        <% }); %>
+      </tbody></table></div>
+    <% } else { %><div class="empty"><p>No orders found</p></div><% } %>
+  </div>
+</body>
+</html>
